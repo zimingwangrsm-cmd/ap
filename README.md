@@ -1,19 +1,44 @@
-# Predicting news sharing on CMFeed
+# Compact Multimodal Concept Projections for Predicting News Sharing
 
-Four models predict log(1 + shares) for 1,873 news posts. C0 uses common controls. CK adds 42 concept scores, CP adds 42 training-derived principal components, and CE adds 3,072 embedding coordinates. The conditions share 1,667 dependency groups and five repetitions of grouped five-fold cross-validation.
+Ziming Wang and Xiangwei Kong
 
-## Reproduce the published numbers
+## Overview
 
-Download this repository and run the following command from its root with Python 3.9 or later. This calculation uses only the Python standard library and the two aggregate files in [resources](resources/).
+This repository accompanies the paper and provides the core code, model configurations, aggregate inputs and instructions for reproducing the primary CMFeed prediction results. The study measures the same 14 concepts separately in social media post text, news article bodies and images.
+
+Four models predict log(1 + shares) for 1,873 posts. C0 uses common controls. CK adds 42 concept scores, CP adds 42 source-specific principal components fitted on the training data, and CE adds 3,072 embedding coordinates. All four use the same 1,667 dependency groups across five repetitions of grouped five-fold cross-validation.
+
+## Quick start
+
+Download the repository and run this command from its root with Python 3.9 or later. It uses the Python standard library and the included aggregate inputs.
 
 ```bash
 python reproduce.py
 ```
 
-The output gives **Table 2** (mean and sample SD of pooled out-of-fold R², RMSE and MAE) and the six paired R² contrasts reported for the primary CMFeed comparison. For CK versus C0 the expected gain is **0.0202**, the pointwise 95% interval is **[0.0088, 0.0316]**, and the BH-adjusted *q* is **0.0036**. The calculation pools held-out error totals within each repetition and uses the archived bootstrap distributions for inference.
+The command reconstructs **Table 2** (R², RMSE and MAE) from fold-level error totals. It also reports **all six paired R² comparisons**, with confidence intervals and Benjamini–Hochberg-adjusted p-values calculated using the archived bootstrap estimates.
 
-## Refit the models
+## Data and model refitting
 
-[REPRODUCE.md](REPRODUCE.md) describes the input files, independent environments, feature preparation, model fitting and optional generation of new bootstrap distributions. The original CMFeed files come from the dataset authors, and the matched descriptions come from Supplementary Section S7 of the article. Exact refitting uses the original numerical features and historical publisher-availability indicator. Readers without that indicator can run a clearly labelled sensitivity analysis. This repository covers the primary CMFeed comparison; the human evaluations and external MIND experiments are documented separately in the article and supplement.
+Obtain CMFeed v1 from the dataset authors and follow the reuse terms in the deposit. Supplementary Section S7 of the paper contains the fixed concept descriptions. [CMFeed v1 on Zenodo](https://doi.org/10.5281/zenodo.11409612)
 
-[CMFeed v1 deposit](https://doi.org/10.5281/zenodo.11409612) · [Grouped partitions](splits.py) · [PCA and LightGBM](model.py) · [Four-condition refitting and group bootstrap](refit.py)
+Exact refitting requires the original numerical features and historical publisher-availability indicator. The guide also describes a sensitivity analysis for readers without that indicator. The paper and supplementary materials document the human evaluations and the external MIND/IM-MIND analyses. [Feature preparation and refitting guide](REPRODUCE.md)
+
+## Repository contents
+
+| Path | Purpose |
+|---|---|
+| [reproduce.py](reproduce.py) | Reconstruct Table 2 and the six paired comparisons |
+| [resources/](resources/) | Fold totals and bootstrap estimates |
+| [REPRODUCE.md](REPRODUCE.md) | Source files, environments and commands |
+| [preparation/](preparation/) | Visual features, encoder setup and model-input preparation |
+| [refit.py](refit.py) | Fit all four conditions and run the group bootstrap |
+| [model.py](model.py) | Source-specific PCA and nested LightGBM fitting |
+| [splits.py](splits.py) | Grouped cross-validation and early-stopping partitions |
+| [requirements-training.txt](requirements-training.txt) | Training dependencies |
+
+## Citation and contact
+
+Ziming Wang and Xiangwei Kong. *Compact Multimodal Concept Projections for Predicting News Sharing*. Manuscript under revision.
+
+Corresponding author: Xiangwei Kong ([kongxiangwei@zju.edu.cn](mailto:kongxiangwei@zju.edu.cn)).

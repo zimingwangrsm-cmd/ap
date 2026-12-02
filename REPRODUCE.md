@@ -2,7 +2,7 @@
 
 ## 1. Reconstruct Table 2 and the six contrasts
 
-Run `python reproduce.py` in the extracted repository. Each of the 100 rows of `resources/fold_totals.csv` represents a condition, repetition and outer test fold. The fields are the number of posts, the sum and sum of squares of log(1 + shares), the sum of squared prediction errors (SSE), and the sum of absolute errors (SAE). Pool the five folds within a repetition. For pooled sample size N and total sum of squares TSS = sum_y2 − sum_y²/N, R² = 1 − SSE/TSS, RMSE = √(SSE/N), and MAE = SAE/N. Table 2 reports the mean and sample SD across the five repetitions.
+Run `python reproduce.py` from the repository root with Python 3.9 or later. This step uses the archived aggregate inputs and requires no model training. The four conditions, five repetitions and five outer folds give 100 rows. Each row of `resources/fold_totals.csv` represents a condition, repetition and outer test fold. The fields are the number of posts, the sum and sum of squares of log(1 + shares), the sum of squared prediction errors (SSE), and the sum of absolute errors (SAE). Pool the five folds within a repetition. For pooled sample size N and total sum of squares TSS = sum_y2 − sum_y²/N, R² = 1 − SSE/TSS, RMSE = √(SSE/N), and MAE = SAE/N. Table 2 reports the mean and sample SD across the five repetitions.
 
 The six columns of `resources/bootstrap_quantiles.csv.gz` contain the 5,000 empirical bootstrap estimates of each paired R² difference, sorted independently within each column. A row in this file is an order statistic, with no link to any news post or to a shared draw across columns. The original resampling unit was the dependency group, with common draws across conditions and repetitions. The script reconstructs linear percentile intervals, two-sided centered bootstrap p-values with the add-one correction, and the Benjamini–Hochberg adjustment across the six contrasts. Regenerating draws from newly fitted predictions is described in step 4.
 
@@ -10,7 +10,7 @@ The six columns of `resources/bootstrap_quantiles.csv.gz` contain the 5,000 empi
 
 | Resource | Acquisition and use |
 |---|---|
-| CMFeed v1 | Obtain **CMFeed.csv** and **Images.zip** under Files on the [Zenodo record](https://doi.org/10.5281/zenodo.11409612). Follow the custodians' academic, noncommercial research terms and consult the record's Contact section about access. Leave the ZIP intact. The deposit MD5s are `c4f5e5e4a9385ab4153927e7199f587a` and `ec2ddc8fe6f28b1732e3b1a61793dbd1`, respectively. Preparation checks the source files using SHA-256. |
+| CMFeed v1 | Obtain **CMFeed.csv** and **Images.zip** under Files on the [Zenodo record](https://doi.org/10.5281/zenodo.11409612). Follow the reuse terms stated in the Zenodo record. Leave the ZIP intact. The deposit MD5s are `c4f5e5e4a9385ab4153927e7199f587a` and `ec2ddc8fe6f28b1732e3b1a61793dbd1`, respectively. Preparation checks the source files using SHA-256. |
 | Fixed concept definitions and anchors | Use the article's supplementary Word file containing the fourteen primary five-pair tables in Section S7. The input reader checks all 140 descriptions and their order against the primary measurement. If using another document format, transcribe S7 into a UTF-8 CSV with columns `concept,pair,positive,control`; concept indices 1–14 follow the study's order, pair indices 1–5 follow the rows. |
 | Embedding encoder | [Jina-CLIP-v2](https://huggingface.co/jinaai/jina-clip-v2), revision `e10d47f5691d0454a0fb5d13f46f2199b74cb436`. The acquisition helper downloads pinned snapshots, including the nested tokenizer and implementation files, from the model publisher and checks hashes. |
 | Aesthetic scorer | Obtain the aesthetic MobileNet NIMA weights from the [upstream model directory](https://github.com/idealo/image-quality-assessment/tree/dceaf7c2d218bc6e80b21d6e147e3b56a21b7f31/models/MobileNet). Required file: `weights_mobilenet_aesthetic_0.07.hdf5`. Expected SHA-256: `e563ad91b3d47410e45f7238f07ab8f6abd1bd0c4b18a4b0af9c681a21a91cb2`. |
@@ -45,7 +45,15 @@ Use the official contrib build of OpenCV in the visual environment; the two comp
   --output-dir "$WORK/primary" --device cuda:0
 ```
 
-**With the source deposit and supplement but no historical availability file**, replace `--publisher-status "$STATUS"` with `--omit-publisher-status` and choose a new output directory. This makes the unavailable bit constant; training removes that column. Use the resulting `inputs_no_publisher_mask.npz` for a sensitivity refit. Report this variant separately from Table 2.
+**For the sensitivity refit without the historical indicator**, use the same preparation command with `--omit-publisher-status` in place of `--publisher-status "$STATUS"` and set `--output-dir "$WORK/sensitivity"`. Training removes the resulting constant indicator. To fit and summarize this variant, run:
+
+```bash
+export OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 OMP_NUM_THREADS=4
+"$TRAIN" refit.py "$WORK/sensitivity/inputs_no_publisher_mask.npz" "$WORK/sensitivity/folds.csv"
+python reproduce.py --folds "$WORK/sensitivity/folds.csv"
+```
+
+Report these values as sensitivity results. Step 4 uses the primary inputs.
 
 The pipeline groups 2,136 source posts before retaining 1,873 with exact integer share counts; 243 blank and 20 abbreviated counts are excluded. Exact normalized post/body text, canonical URLs, selected image hashes and body-embedding cosine similarity ≥0.95 define edges; group labels encode transitive components. Article bodies use 256-token chunks with 32-token overlap. The first decodable image is selected; the 23 posts without observed images remain in the primary analysis. Operating system, encoder runtime and device can affect newly generated embeddings, particularly images. A new encoding run need not yield the exact archived numbers even with identical weights. The paper's re-encoding analyses address this variation.
 
