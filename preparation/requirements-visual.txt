@@ -1,0 +1,9 @@
+# Separate A/Z environment: historical Python 3.9.13.
+# Install independently from requirements-encoder.txt and requirements-training.txt.
+tensorflow==2.11.0
+keras==2.11.0
+numpy==1.24.4
+Pillow==9.2.0
+scikit-image==0.19.2
+opencv-contrib-python-headless==4.8.0.76
+h5py==3.7.0

@@ -3,3 +3,16 @@
 !/README.md
 !/splits.py
 !/model.py
+!/REPRODUCE.md
+!/reproduce.py
+!/refit.py
+!/requirements-training.txt
+!/resources/
+!/resources/fold_totals.csv
+!/resources/bootstrap_quantiles.csv.gz
+!/preparation/
+!/preparation/inputs.py
+!/preparation/encoder.py
+!/preparation/appearance.py
+!/preparation/requirements-encoder.txt
+!/preparation/requirements-visual.txt

@@ -1,0 +1,7 @@
+# Python 3.9.23; these packages are independent of figure-reconstruction dependencies.
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.6.1
+lightgbm==4.6.0
+threadpoolctl==3.6.0
+joblib==1.5.3
